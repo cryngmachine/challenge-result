@@ -1,5 +1,5 @@
 const { ApiError, sendAccountVerificationEmail } = require("../../utils");
-const { findAllStudents, findStudentDetail, findStudentToSetStatus, addOrUpdateStudent } = require("./students-repository");
+const { findAllStudents, findStudentDetail, findStudentToSetStatus, addOrUpdateStudent, deleteStudents } = require("./students-repository");
 const { findUserById } = require("../../shared/repository");
 
 const checkStudentId = async (id) => {
@@ -29,6 +29,7 @@ const getStudentDetail = async (id) => {
     return student;
 }
 
+
 const addNewStudent = async (payload) => {
     const ADD_STUDENT_AND_EMAIL_SEND_SUCCESS = "Student added and verification email sent successfully.";
     const ADD_STUDENT_AND_BUT_EMAIL_SEND_FAIL = "Student added, but failed to send verification email.";
@@ -45,10 +46,10 @@ const addNewStudent = async (payload) => {
             return { message: ADD_STUDENT_AND_BUT_EMAIL_SEND_FAIL }
         }
     } catch (error) {
+       // throw new ApiError(500, error);
         throw new ApiError(500, "Unable to add student");
     }
 }
-
 const updateStudent = async (payload) => {
     const result = await addOrUpdateStudent(payload);
     if (!result.status) {
@@ -68,11 +69,19 @@ const setStudentStatus = async ({ userId, reviewerId, status }) => {
 
     return { message: "Student status changed successfully" };
 }
+const deleteStudent = async (id) => {
+  const affectedRow = await deleteStudents(id);
+  if (affectedRow <= 0) {
+    throw new ApiError(500, "Unable to delete students");
+  }
 
+  return { message: "Student deleted successfully" };
+};
 module.exports = {
     getAllStudents,
     getStudentDetail,
     addNewStudent,
     setStudentStatus,
     updateStudent,
+    deleteStudent,
 };

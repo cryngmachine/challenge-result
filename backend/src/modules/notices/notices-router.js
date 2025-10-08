@@ -29,7 +29,7 @@ router.put(
   noticeController.handleUpdateNoticeRecipient
 );
 router.delete(
-  "/recipients/:id",
+  "/:id",
   checkApiAccess,
   noticeController.handleDeleteNoticeRecipient
 );
